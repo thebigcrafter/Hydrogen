@@ -11,36 +11,34 @@ declare(strict_types=1);
 
 namespace thebigcrafter\Hydrogen\tasks;
 
+use JsonException;
 use pocketmine\scheduler\AsyncTask;
 use pocketmine\Server;
 use pocketmine\utils\Internet;
-use function json_decode;
-use function version_compare;
+use thebigcrafter\Hydrogen\utils\ReleaseArchive;
+use function is_string;
 
 class CheckUpdatesTask extends AsyncTask {
 	public function __construct(private readonly string $name, private readonly string $version) {
 	}
 
 	public function onRun() : void {
-		$res = Internet::getURL("https://poggit.pmmp.io/releases.min.json?name=" . $this->name, 10, [], $err);
+		$res = Internet::getURL(ReleaseArchive::RELEASES_URL, 20, [], $err);
 
 		$highestVersion = $this->version;
 		$artifactUrl = "";
 
-		if ($res !== null) {
-			$releases = (array) json_decode($res->getBody(), true);
-			if ($releases !== null) {
-				/**
-				 * @var array{'version': string, 'artifact_url': string} $release
-				 */
-				foreach ($releases as $release) {
-					if (version_compare($highestVersion, $release["version"], ">=")) {
-						continue;
-					}
-
-					$highestVersion = $release["version"];
-					$artifactUrl = $release["artifact_url"];
+		if ($res === null) {
+			$err = is_string($err) ? $err : 'Request to the Poggit Archive failed';
+		} else {
+			try {
+				$latest = ReleaseArchive::findLatest($this->name, $this->version, $res->getBody());
+				if ($latest !== null) {
+					$highestVersion = $latest['version'];
+					$artifactUrl = $latest['url'];
 				}
+			} catch (JsonException $exception) {
+				$err = $exception->getMessage();
 			}
 		}
 
@@ -62,9 +60,8 @@ class CheckUpdatesTask extends AsyncTask {
 			return;
 		}
 
-		if ($highestVersion !== $this->version) {
-			$artifactUrl .= "/{$this->name}_{$highestVersion}.phar";
-			$logger->notice("{$this->name} v{$highestVersion} is available for download at {$artifactUrl}");
+		if ($highestVersion !== $this->version && $artifactUrl !== '') {
+			$logger->notice("{$this->name} v{$highestVersion} is listed in the Poggit Archive snapshot: {$artifactUrl}");
 		}
 	}
 }

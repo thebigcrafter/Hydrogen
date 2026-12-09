@@ -15,9 +15,12 @@ use thebigcrafter\Hydrogen\eventLoop\Suspension;
 
 class FutureIteratorQueue
 {
+	/** @var array<array-key, array{int|string, Future}> */
 	public array $items = [];
 
+	/** @var array<string, FutureState> */
 	public array $pending = [];
 
+	/** @var Suspension<array{int|string, Future}|null>|null */
 	public ?Suspension $suspension = null;
 }
