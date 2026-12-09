@@ -2,14 +2,76 @@
   "name": "thebigcrafter/hydrogen",
   "description": "A library that provides common functionality for the plugins of thebigcrafter",
   "type": "library",
+  "repositories": [
+    {
+      "type": "package",
+      "package": {
+        "name": "pocketmine/pocketmine-mp",
+        "version": "3.28.0",
+        "description": "A server software for Minecraft: Bedrock Edition written in PHP",
+        "type": "project",
+        "license": "LGPL-3.0",
+        "require": {
+          "php": "^8.0",
+          "php-64bit": "*",
+          "ext-chunkutils2": "^0.3.1",
+          "ext-crypto": "^0.3.1",
+          "ext-ctype": "*",
+          "ext-curl": "*",
+          "ext-date": "*",
+          "ext-hash": "*",
+          "ext-json": "*",
+          "ext-mbstring": "*",
+          "ext-openssl": "*",
+          "ext-pcre": "*",
+          "ext-phar": "*",
+          "ext-pthreads": "^4.0",
+          "ext-reflection": "*",
+          "ext-simplexml": "*",
+          "ext-sockets": "*",
+          "ext-spl": "*",
+          "ext-yaml": ">=2.0.0",
+          "ext-zip": "*",
+          "ext-zlib": ">=1.2.11",
+          "composer-runtime-api": "^2.0",
+          "adhocore/json-comment": "^1.1",
+          "fgrosse/phpasn1": "^2.3",
+          "pocketmine/binaryutils": "^0.1.9",
+          "pocketmine/callback-validator": "^1.0.2",
+          "pocketmine/classloader": "^0.1.0",
+          "pocketmine/log": "^0.2.0",
+          "pocketmine/log-pthreads": "^0.1.0",
+          "pocketmine/math": "^0.2.0",
+          "pocketmine/nbt": "^0.2.19",
+          "pocketmine/raklib": "^0.12.7",
+          "pocketmine/snooze": "^0.1.0",
+          "pocketmine/spl": "^0.4.0"
+        },
+        "autoload": {
+          "psr-4": {
+            "": ["src"]
+          },
+          "files": [
+            "src/pocketmine/CoreConstants.php",
+            "src/pocketmine/GlobalConstants.php",
+            "src/pocketmine/VersionInfo.php"
+          ]
+        },
+        "dist": {
+          "url": "https://github.com/pmmp/PocketMine-MP/archive/refs/tags/3.28.0.zip",
+          "type": "zip"
+        }
+      }
+    }
+  ],
   "require": {
     "php": "^8.1",
-    "sof3/await-generator": "^3.6",
-    "pocketmine/pocketmine-mp": "^5.0"
+    "sof3/await-generator": "^3.6"
   },
   "require-dev": {
-    "phpstan/phpstan": "^1.10",
-    "friendsofphp/php-cs-fixer": "^3.17"
+    "pocketmine/pocketmine-mp": "3.28.0",
+    "friendsofphp/php-cs-fixer": "3.27.0",
+    "phpstan/phpstan": "2.1.56"
   },
   "license": "Apache-2.0",
   "autoload": {
@@ -23,8 +85,13 @@
     }
   ],
   "scripts": {
-    "fix-cs": "./vendor/bin/php-cs-fixer fix",
-    "analyse": "./vendor/bin/phpstan analyse"
+    "analyse": "phpstan analyse -c phpstan.neon.dist",
+    "cs": "php-cs-fixer fix"
+  },
+  "config": {
+    "platform": {
+      "php": "8.1.0"
+    }
   },
   "extra": {
     "virion": {

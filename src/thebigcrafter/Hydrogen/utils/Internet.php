@@ -11,24 +11,26 @@ declare(strict_types=1);
 
 namespace thebigcrafter\Hydrogen\utils;
 
-use pocketmine\utils\InternetException;
+use pocketmine\utils\Internet as PocketMineInternet;
 use thebigcrafter\Hydrogen\EventLoop;
 use thebigcrafter\Hydrogen\future\DeferredFuture;
+use thebigcrafter\Hydrogen\future\Future;
 
 class Internet
 {
-	public static function fetch(string $url)
+	public static function fetch(string $url) : Future
 	{
 		$deferred = new DeferredFuture();
 
-		EventLoop::defer(function () use($deferred, $url) {
-			$res = \pocketmine\utils\Internet::getURL($url);
+		EventLoop::defer(function () use ($deferred, $url) : void {
+			$res = PocketMineInternet::getURL($url);
 
-			if ($res instanceof InternetException) {
-				throw $res;
+			if ($res === false) {
+				$deferred->error(new \RuntimeException("Failed to fetch {$url}"));
+				return;
 			}
 
-			$deferred->complete($res->getBody());
+			$deferred->complete($res);
 		});
 
 		return $deferred->getFuture();

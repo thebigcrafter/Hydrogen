@@ -32,7 +32,7 @@ class DeferredFuture
 	/**
 	 * Completes the operation with a result value.
 	 *
-	 * @param T $value Result of the operation.
+	 * @param mixed $value Result of the operation.
 	 */
 	public function complete(mixed $value = null) : void
 	{
@@ -58,7 +58,7 @@ class DeferredFuture
 	}
 
 	/**
-	 * @return Future<T> The future associated with this Deferred.
+	 * @return Future The future associated with this deferred operation.
 	 */
 	public function getFuture() : Future
 	{

@@ -13,53 +13,39 @@ namespace thebigcrafter\Hydrogen;
 
 use pocketmine\plugin\Plugin;
 use pocketmine\Server;
-use pocketmine\utils\InternetException;
 use thebigcrafter\Hydrogen\exceptions\Cancellation;
 use thebigcrafter\Hydrogen\exceptions\CancelledException;
 use thebigcrafter\Hydrogen\future\Future;
 use thebigcrafter\Hydrogen\future\FutureState;
 use thebigcrafter\Hydrogen\utils\Internet;
-use function json_decode;
-use function version_compare;
+use thebigcrafter\Hydrogen\utils\ReleaseArchive;
+use function is_string;
 
 class Hydrogen
 {
+	private static ?Future $releaseSnapshot = null;
 
 	/**
-	 * Notify if an update is available on Poggit.
+	 * Notify if a newer approved release exists in the Poggit Archive snapshot.
 	 */
 	public static function checkForUpdates(Plugin $plugin) : void
 	{
 
 		$logger = Server::getInstance()->getLogger();
-		$highestVersion = $plugin->getDescription()->getVersion();
-		$artifactUrl = "";
-
 		try {
-			$res = Internet::fetch("https://poggit.pmmp.io/releases.min.json?name=" . $plugin->getName())->await();
-		} catch (InternetException $e) {
-			Server::getInstance()->getLogger()->debug($e);
-		}
-
-		$releases = (array) json_decode($res, true);
-
-		if ($releases !== null) {
-			/**
-			 * @var array{'version': string, 'artifact_url': string} $release
-			 */
-			foreach ($releases as $release) {
-				if (version_compare($highestVersion, $release["version"], ">=")) {
-					continue;
-				}
-
-				$highestVersion = $release["version"];
-				$artifactUrl = $release["artifact_url"];
+			$releases = (self::$releaseSnapshot ??= Internet::fetch(ReleaseArchive::RELEASES_URL))->await();
+			if (!is_string($releases)) {
+				throw new \UnexpectedValueException('The Poggit Archive response was not text');
 			}
+			$latest = ReleaseArchive::findLatest($plugin->getName(), $plugin->getDescription()->getVersion(), $releases);
+		} catch (\Throwable $exception) {
+			self::$releaseSnapshot = null;
+			$logger->debug("Unable to check archived releases for {$plugin->getName()}: {$exception->getMessage()}");
+			return;
 		}
 
-		if ($highestVersion !== $plugin->getDescription()->getVersion()) {
-			$artifactUrl .= "/{$plugin->getDescription()->getName()}_{$highestVersion}.phar";
-			$logger->notice("{$plugin->getDescription()->getName()} v{$highestVersion} is available for download at {$artifactUrl}");
+		if ($latest !== null) {
+			$logger->notice("{$plugin->getDescription()->getName()} v{$latest['version']} is listed in the Poggit Archive snapshot: {$latest['url']}");
 		}
 
 	}
@@ -70,9 +56,9 @@ class Hydrogen
 	 */
 	public static function async(\Closure $closure, mixed ...$args) : Future
 	{
-		static $run = null;
+		$state = new FutureState();
 
-		$run ??= static function (FutureState $state, \Closure $closure, array $args) : void {
+		EventLoop::queue(static function (FutureState $state, \Closure $closure, array $args) : void {
 			$s = $state;
 			$c = $closure;
 
@@ -83,11 +69,7 @@ class Hydrogen
 			} catch (\Throwable $exception) {
 				$s->error($exception);
 			}
-		};
-
-		$state = new FutureState();
-
-		EventLoop::queue($run, $state, $closure, $args);
+		}, $state, $closure, $args);
 
 		return new Future($state);
 	}
@@ -116,8 +98,9 @@ class Hydrogen
 		} finally {
 			EventLoop::cancel($callbackId);
 
-			/** @psalm-suppress PossiblyNullArgument $cancellationId will not be null if $cancellation is not null. */
-			$cancellation?->unsubscribe($cancellationId);
+			if ($cancellation !== null && $cancellationId !== null) {
+				$cancellation->unsubscribe($cancellationId);
+			}
 		}
 	}
 }

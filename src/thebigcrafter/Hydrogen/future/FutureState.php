@@ -22,19 +22,17 @@ class FutureState
 
 	private bool $handled = false;
 
-	/** @var array<string, \Closure(?\Throwable, ?T, string): void> */
+	/** @var array<string, \Closure(?\Throwable, mixed, string): void> */
 	private array $callbacks = [];
 
 	private mixed $result = null;
 
 	private ?\Throwable $throwable = null;
 
-	private ?string $origin = null;
-
 	public function __destruct()
 	{
 		if ($this->throwable && !$this->handled) {
-			$throwable = new UnhandledFutureError($this->throwable, $this->origin);
+			$throwable = new UnhandledFutureError($this->throwable);
 			EventLoop::queue(static fn () => throw $throwable);
 		}
 	}

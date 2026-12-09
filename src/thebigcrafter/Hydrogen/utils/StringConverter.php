@@ -14,7 +14,6 @@ namespace thebigcrafter\Hydrogen\utils;
 use pocketmine\block\Block;
 use pocketmine\item\Item;
 use pocketmine\item\ItemBlock;
-use pocketmine\item\StringToItemParser;
 use thebigcrafter\Hydrogen\exceptions\HException;
 
 class StringConverter {
@@ -22,14 +21,10 @@ class StringConverter {
 	 * @throws HException
 	 */
 	public static function stringToItem(int $id, int $meta) : Item {
-		$item = StringToItemParser::getInstance()->parse($id . ":" . $meta);
+		$item = Item::fromString($id . ":" . $meta);
 
-		if ($item === null) {
+		if (!$item instanceof Item) {
 			throw new HException("Item not found!");
-		}
-
-		if(!$item instanceof Item) {
-			throw new HException("Not an item!");
 		}
 
 		return $item;
@@ -39,9 +34,9 @@ class StringConverter {
 	 * @throws HException
 	 */
 	public static function stringToBlock(int $id, int $meta) : Block {
-		$item = StringToItemParser::getInstance()->parse($id . ":" . $meta);
+		$item = Item::fromString($id . ":" . $meta);
 
-		if ($item === null) {
+		if (!$item instanceof Item) {
 			throw new HException("Item not found!");
 		}
 
