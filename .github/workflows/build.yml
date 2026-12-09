@@ -12,7 +12,8 @@ permissions:
 
 jobs:
   build:
-    uses: AxolotlBucketLabs/DevTools/.github/workflows/build-virion.yml@v4
+    uses: AxolotlBucketLabs/DevTools/.github/workflows/build-plugin.yml@ced366aefd00f3023100319bb69bc1d650a91ccc # DevTools v4
     with:
+      type: virion
       project: .
       php-version: '8.4'
