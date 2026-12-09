@@ -1,6 +1,7 @@
 # Hydrogen
 
 [![CI](https://github.com/thebigcrafter/Hydrogen/actions/workflows/ci.yml/badge.svg)](https://github.com/thebigcrafter/Hydrogen/actions/workflows/ci.yml)
+[![DevTools build](https://github.com/thebigcrafter/Hydrogen/actions/workflows/build.yml/badge.svg)](https://github.com/thebigcrafter/Hydrogen/actions/workflows/build.yml)
 
 Hydrogen is a shared Virion library for thebigcrafter's PocketMine-MP plugins.
 
