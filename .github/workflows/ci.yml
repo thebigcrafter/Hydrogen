@@ -19,18 +19,16 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Set up PocketMine-MP PHP 8.1
-        uses: pmmp/setup-php-action@2.0.0
+      - name: Set up PHP 8.1
+        uses: shivammathur/setup-php@v2
         with:
           php-version: 8.1
-          install-path: ./bin
-          pm-version-major: "4"
 
       - name: Validate Composer configuration
         run: composer validate --strict
 
       - name: Install dependencies
-        run: composer install --no-interaction --prefer-dist
+        run: composer install --no-interaction --prefer-dist --ignore-platform-reqs
 
       - name: Run PHPStan at maximum level
         run: composer analyse
