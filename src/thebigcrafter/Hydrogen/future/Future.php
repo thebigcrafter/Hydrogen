@@ -24,6 +24,9 @@ final class Future
 
 	/**
 	 * Iterate over the given futures in completion order.
+	 *
+	 * @param iterable<array-key, mixed> $futures
+	 * @return iterable<array-key, Future>
 	 */
 	public static function iterate(iterable $futures, ?Cancellation $cancellation = null) : iterable
 	{
@@ -66,12 +69,8 @@ final class Future
 		return new self($state);
 	}
 
-	/**
-	 * @return Future<never>
-	 */
 	public static function error(\Throwable $throwable) : self
 	{
-		/** @var FutureState<never> $state */
 		$state = new FutureState();
 		$state->error($throwable);
 
@@ -118,7 +117,6 @@ final class Future
 			}
 
 			try {
-				/** @var T $value */
 				$state->complete($map($value));
 			} catch (\Throwable $exception) {
 				$state->error($exception);
@@ -212,8 +210,9 @@ final class Future
 		try {
 			return $suspension->suspend();
 		} finally {
-			/** @psalm-suppress PossiblyNullArgument $cancellationId will not be null if $cancellation is not null. */
-			$cancellation?->unsubscribe($cancellationId);
+			if ($cancellation !== null && $cancellationId !== null) {
+				$cancellation->unsubscribe($cancellationId);
+			}
 		}
 	}
 }

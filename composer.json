@@ -2,14 +2,21 @@
   "name": "thebigcrafter/hydrogen",
   "description": "A library that provides common functionality for the plugins of thebigcrafter",
   "type": "library",
+  "repositories": [
+    {
+      "type": "vcs",
+      "url": "https://github.com/axolotl-pm/PocketMine-MP",
+      "no-api": true
+    }
+  ],
   "require": {
-    "php": "^8.1",
-    "sof3/await-generator": "^3.6",
-    "pocketmine/pocketmine-mp": "^5.0"
+    "php": "^8.4",
+    "sof3/await-generator": "^3.6"
   },
   "require-dev": {
-    "phpstan/phpstan": "^1.10",
-    "friendsofphp/php-cs-fixer": "^3.17"
+    "axolotl-pm/pocketmine-mp": "5.52.0",
+    "friendsofphp/php-cs-fixer": "^3.40",
+    "phpstan/phpstan": "^2.1"
   },
   "license": "Apache-2.0",
   "autoload": {
@@ -23,8 +30,8 @@
     }
   ],
   "scripts": {
-    "fix-cs": "./vendor/bin/php-cs-fixer fix",
-    "analyse": "./vendor/bin/phpstan analyse"
+    "analyse": "phpstan analyse -c phpstan.neon.dist",
+    "cs": "php-cs-fixer fix"
   },
   "extra": {
     "virion": {

@@ -29,12 +29,12 @@ class FutureIterator
 
 	private readonly string $cancellationId;
 
-	/** @var Future<null>|Future<never>|null */
 	private ?Future $complete = null;
 
 	public function __construct(?Cancellation $cancellation = null)
 	{
-		$this->queue = $queue = new FutureIteratorQueue();
+		$queue = new FutureIteratorQueue();
+		$this->queue = $queue;
 		$this->cancellation = $cancellation ?? new NullCancellation();
 		$this->cancellationId = $this->cancellation->subscribe(static function (\Throwable $reason) use ($queue) : void {
 			if ($queue->suspension) {
@@ -44,7 +44,7 @@ class FutureIterator
 		});
 	}
 
-	public function enqueue(FutureState $state, mixed $key, Future $future) : void
+	public function enqueue(FutureState $state, int|string $key, Future $future) : void
 	{
 		if ($this->complete) {
 			throw new \Error('Iterator has already been marked as complete');
@@ -52,9 +52,6 @@ class FutureIterator
 
 		$queue = $this->queue; // Using separate object to avoid a circular reference.
 
-		/**
-		 * @param Tv|null $result
-		 */
 		$handler = static function (?\Throwable $error, mixed $result, string $id) use (
 			$key,
 			$future,
@@ -82,7 +79,7 @@ class FutureIterator
 			throw new \Error('Iterator has already been marked as complete');
 		}
 
-		$this->complete = Future::complete();
+		$this->complete = Future::complete(null);
 
 		if (!$this->queue->pending && $this->queue->suspension) {
 			$this->queue->suspension->resume();
@@ -104,6 +101,7 @@ class FutureIterator
 		}
 	}
 
+	/** @return array{int|string, Future}|null */
 	public function consume() : ?array
 	{
 		if ($this->queue->suspension) {
@@ -112,14 +110,19 @@ class FutureIterator
 
 		if (!$this->queue->items) {
 			if ($this->complete && !$this->queue->pending) {
-				return $this->complete->await();
+				$this->complete->await();
+				return null;
 			}
 
 			$this->cancellation->throwIfRequested();
 
-			$this->queue->suspension = EventLoop::getSuspension();
+			/** @var \thebigcrafter\Hydrogen\eventLoop\Suspension<array{int|string, Future}|null> $suspension */
+			$suspension = EventLoop::getSuspension();
+			$this->queue->suspension = $suspension;
 
-			return $this->queue->suspension->suspend();
+			/** @var array{int|string, Future}|null $item */
+			$item = $suspension->suspend();
+			return $item;
 		}
 
 		$key = array_key_first($this->queue->items);
