@@ -22,7 +22,7 @@ jobs:
       - name: Set up Axolotl-PM PHP 8.4
         uses: axolotl-pm/setup-php-action@1.0.0
         with:
-          php-version: 8.4.0
+          php-version: 8.4
           install-path: ./bin
           pm-version-major: "5"
 
